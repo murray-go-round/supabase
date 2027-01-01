@@ -1,10 +1,10 @@
-import AccountForm from './account-form'
-import { createClient } from '@/lib/supabase/server'
+import { Suspense } from 'react'
+import AccountContent from './account-content'
 
-export default async function Account() {
-  const supabase = await createClient()
-
-  const { data: claimsData } = await supabase.auth.getClaims()
-
-  return <AccountForm claims={claimsData?.claims ?? null} />
+export default function Account() {
+  return (
+    <Suspense fallback={<p>Loading account...</p>}>
+      <AccountContent />
+    </Suspense>
+  )
 }
