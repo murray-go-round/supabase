@@ -46,9 +46,33 @@ export default function AccountForm({ claims }: { claims: Claims | null }) {
     }
   }, [claims, supabase])
 
-  useEffect(() => {
-    getProfile()
-  }, [claims, getProfile])
+useEffect(() => {
+  getProfile()
+
+  if (!claims?.sub) {
+    return
+  }
+
+  const channel = supabase
+    .channel('profile-changes')
+    .on(
+      'postgres_changes',
+      {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'profiles',
+        filter: `id=eq.${claims.sub}`,
+      },
+      () => {
+        getProfile()
+      }
+    )
+    .subscribe()
+
+  return () => {
+    supabase.removeChannel(channel)
+  }
+}, [claims?.sub, getProfile, supabase])
 
   async function updateProfile({
     username,
